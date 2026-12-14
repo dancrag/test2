@@ -1,0 +1,62 @@
+<div class="card">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">{{ gastoEdicion ? 'Editar Gasto' : 'Nuevo Gasto' }}</h5>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="formulario" (ngSubmit)="guardar()">
+      <div class="mb-3">
+        <label for="descripcion" class="form-label">Descripción</label>
+        <input
+          type="text"
+          class="form-control"
+          id="descripcion"
+          formControlName="descripcion"
+          [class.is-invalid]="descripcion?.invalid && descripcion?.touched"
+          placeholder="Ej: Almuerzo en restaurante">
+        <div class="invalid-feedback" *ngIf="descripcion?.invalid && descripcion?.touched">
+          <span *ngIf="descripcion?.errors?.['required']">La descripción es requerida</span>
+          <span *ngIf="descripcion?.errors?.['minlength']">Mínimo 3 caracteres</span>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="cantidad" class="form-label">Cantidad ($)</label>
+        <input
+          type="number"
+          class="form-control"
+          id="cantidad"
+          formControlName="cantidad"
+          [class.is-invalid]="cantidad?.invalid && cantidad?.touched"
+          step="0.01"
+          placeholder="0.00">
+        <div class="invalid-feedback" *ngIf="cantidad?.invalid && cantidad?.touched">
+          <span *ngIf="cantidad?.errors?.['required']">La cantidad es requerida</span>
+          <span *ngIf="cantidad?.errors?.['pattern'] || cantidad?.errors?.['min']">Debe ser un número mayor a 0</span>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="categoria" class="form-label">Categoría</label>
+        <select class="form-select" id="categoria" formControlName="categoria">
+          <option *ngFor="let cat of categorias" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+
+      <div class="mb-3">
+        <label for="fecha" class="form-label">Fecha</label>
+        <input
+          type="date"
+          class="form-control"
+          id="fecha"
+          formControlName="fecha"
+          [class.is-invalid]="fecha?.invalid && fecha?.touched">
+      </div>
+
+      <div class="d-grid gap-2">
+        <button type="submit" class="btn btn-primary" [disabled]="formulario.invalid">
+          {{ gastoEdicion ? 'Actualizar' : 'Guardar' }} Gasto
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

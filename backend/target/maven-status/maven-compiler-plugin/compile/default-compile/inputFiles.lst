@@ -1,0 +1,7 @@
+/Users/danielcruzaguillon/labo/test2/backend/src/main/java/com/expensetracker/ExpenseTrackerApplication.java
+/Users/danielcruzaguillon/labo/test2/backend/src/main/java/com/expensetracker/config/CorsConfig.java
+/Users/danielcruzaguillon/labo/test2/backend/src/main/java/com/expensetracker/controller/GastoController.java
+/Users/danielcruzaguillon/labo/test2/backend/src/main/java/com/expensetracker/entity/Categoria.java
+/Users/danielcruzaguillon/labo/test2/backend/src/main/java/com/expensetracker/entity/Gasto.java
+/Users/danielcruzaguillon/labo/test2/backend/src/main/java/com/expensetracker/repository/GastoRepository.java
+/Users/danielcruzaguillon/labo/test2/backend/src/main/java/com/expensetracker/service/GastoService.java

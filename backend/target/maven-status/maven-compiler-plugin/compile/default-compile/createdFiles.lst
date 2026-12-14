@@ -1,0 +1,7 @@
+com/expensetracker/repository/GastoRepository.class
+com/expensetracker/config/CorsConfig.class
+com/expensetracker/service/GastoService.class
+com/expensetracker/entity/Categoria.class
+com/expensetracker/ExpenseTrackerApplication.class
+com/expensetracker/controller/GastoController.class
+com/expensetracker/entity/Gasto.class

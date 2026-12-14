@@ -1,0 +1,78 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-md-4">
+      <app-gasto-formulario 
+        [gastoEdicion]="gastoEdicion"
+        (gastoGuardado)="guardarGasto($event)">
+      </app-gasto-formulario>
+      <div *ngIf="gastoEdicion" class="mb-3">
+        <button class="btn btn-secondary w-100" (click)="cancelarEdicion()">
+          Cancelar Edición
+        </button>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Mis Gastos</h5>
+        </div>
+        <div class="card-body">
+          <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+            {{ error }}
+            <button type="button" class="btn-close" (click)="error = null" aria-label="Close"></button>
+          </div>
+
+          <div *ngIf="cargando" class="text-center">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Cargando...</span>
+            </div>
+          </div>
+
+          <div *ngIf="!cargando && gastos.length === 0" class="alert alert-info">
+            No hay gastos registrados. ¡Comienza a registrar uno!
+          </div>
+
+          <div *ngIf="!cargando && gastos.length > 0">
+            <div class="table-responsive">
+              <table class="table table-hover">
+                <thead class="table-light">
+                  <tr>
+                    <th>Descripción</th>
+                    <th>Cantidad</th>
+                    <th>Categoría</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let gasto of gastos">
+                    <td>{{ gasto.descripcion }}</td>
+                    <td>${{ gasto.cantidad.toFixed(2) }}</td>
+                    <td><span class="badge bg-info">{{ obtenerCategoriaLabel(gasto.categoria) }}</span></td>
+                    <td>{{ gasto.fecha }}</td>
+                    <td class="table-action-buttons">
+                      <button class="btn btn-sm btn-warning" (click)="editarGasto(gasto)">
+                        Editar
+                      </button>
+                      <button class="btn btn-sm btn-danger" (click)="eliminarGasto(gasto.id!)">
+                        Eliminar
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot class="table-light">
+                  <tr>
+                    <th colspan="1">Total</th>
+                    <th>${{ obtenerTotal().toFixed(2) }}</th>
+                    <th colspan="3"></th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
