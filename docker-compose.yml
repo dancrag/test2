@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # Backend - Spring Boot 3
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: expense-tracker-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/app/data/expensedb
+      SPRING_DATASOURCE_DRIVERCLASSNAME: org.h2.Driver
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: ""
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_H2_CONSOLE_ENABLED: "true"
+      SPRING_H2_CONSOLE_PATH: /h2-console
+      SERVER_PORT: 8080
+      SPRING_PROFILES_ACTIVE: docker
+    volumes:
+      # Volumen para persistencia de la base de datos H2
+      - expense-tracker-data:/app/data
+    networks:
+      - expense-tracker-network
+    # Esperar a que el contenedor esté listo
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/api/gastos"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Frontend - Angular + Nginx
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: expense-tracker-frontend
+    ports:
+      - "80:80"
+    networks:
+      - expense-tracker-network
+    depends_on:
+      backend:
+        condition: service_healthy
+    # Reintentar si falla
+    restart: on-failure:3
+
+# Volúmenes nombrados para persistencia
+volumes:
+  expense-tracker-data:
+    driver: local
+
+# Red compartida para que los servicios se comuniquen
+networks:
+  expense-tracker-network:
+    driver: bridge

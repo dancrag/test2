@@ -1,0 +1,31 @@
+# Frontend Dockerfile - Angular 18 con Nginx
+FROM node:20-alpine AS builder
+
+WORKDIR /app/frontend
+
+# Copiar package.json y package-lock.json
+COPY frontend/expense-tracker-frontend/package*.json .
+
+# Instalar dependencias
+RUN npm ci
+
+# Copiar código fuente
+COPY frontend/expense-tracker-frontend .
+
+# Compilar aplicación Angular para producción
+RUN npm run build
+
+# Imagen runtime final con Nginx
+FROM nginx:alpine
+
+# Copiar la aplicación compilada al directorio de Nginx
+COPY --from=builder /app/frontend/dist/expense-tracker-frontend /usr/share/nginx/html
+
+# Copiar configuración de Nginx personalizada
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Exponer puerto del frontend
+EXPOSE 80
+
+# Comando para ejecutar Nginx
+CMD ["nginx", "-g", "daemon off;"]

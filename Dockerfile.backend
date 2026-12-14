@@ -1,0 +1,28 @@
+# Backend Dockerfile - Spring Boot 3 con Java 21
+FROM maven:3.9-eclipse-temurin-21 AS builder
+
+WORKDIR /app/backend
+
+# Copiar archivos de dependencias
+COPY backend/pom.xml .
+COPY backend/src ./src
+
+# Compilar y empaquetar
+RUN mvn clean package -DskipTests
+
+# Imagen runtime final
+FROM eclipse-temurin:21-jre-jammy
+
+WORKDIR /app
+
+# Crear directorio de datos para persistencia
+RUN mkdir -p /app/data
+
+# Copiar JAR compilado desde el builder
+COPY --from=builder /app/backend/target/expense-tracker-backend-1.0.0.jar .
+
+# Exponer puerto del backend
+EXPOSE 8080
+
+# Comando para ejecutar la aplicación
+CMD ["java", "-jar", "expense-tracker-backend-1.0.0.jar"]
