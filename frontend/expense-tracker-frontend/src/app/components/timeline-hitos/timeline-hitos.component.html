@@ -1,15 +1,38 @@
 <div class="timeline-container">
   <div class="timeline-wrapper">
-    <svg #svgCanvas class="timeline-svg" viewBox="0 0 1000 150" preserveAspectRatio="xMidYMid meet">
+    <svg #svgCanvas class="timeline-svg" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid meet">
       <!-- Línea base -->
-      <line x1="50" y1="75" x2="950" y2="75" stroke="#ddd" stroke-width="3" />
+      <line x1="50" y1="100" x2="950" y2="100" stroke="#ddd" stroke-width="3" />
+      
+      <!-- Marcas de graduación (ticks) -->
+      <g class="timeline-ticks">
+        <line
+          *ngFor="let grad of graduaciones"
+          [attr.x1]="50 + (grad.x / 100) * 900"
+          [attr.y1]="95"
+          [attr.x2]="50 + (grad.x / 100) * 900"
+          [attr.y2]="105"
+          class="timeline-tick"
+        />
+      </g>
+      
+      <!-- Etiquetas de fecha -->
+      <g class="timeline-labels">
+        <text
+          *ngFor="let grad of graduaciones"
+          [attr.x]="50 + (grad.x / 100) * 900"
+          [attr.y]="120"
+          class="timeline-tick-label">
+          {{ grad.fecha }}
+        </text>
+      </g>
       
       <!-- Hitos (puntos) -->
       <g>
         <circle
           *ngFor="let hito of hitos"
           [attr.cx]="50 + (hito.x / 100) * 900"
-          [attr.cy]="75"
+          [attr.cy]="100"
           [attr.r]="hito.size / 2"
           [attr.fill]="hito.color"
           [attr.class.selected]="hitoSeleccionado?.id === hito.id"
