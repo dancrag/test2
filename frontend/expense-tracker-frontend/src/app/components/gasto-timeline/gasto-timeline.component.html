@@ -1,0 +1,108 @@
+<div class="card">
+  <div class="card-header bg-info text-white">
+    <div class="d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">📊 Línea de Tiempo de Gastos</h5>
+    </div>
+  </div>
+  <div class="card-body">
+    <!-- Controles de período y fecha -->
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <label class="form-label fw-bold">Período</label>
+        <div class="btn-group w-100" role="group">
+          <button
+            *ngFor="let p of periodos"
+            type="button"
+            class="btn"
+            [class.btn-info]="periodo === p.value"
+            [class.btn-outline-info]="periodo !== p.value"
+            (click)="cambiarPeriodo(p.value)">
+            {{ p.label }}
+          </button>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label fw-bold">Fecha</label>
+        <input
+          type="date"
+          class="form-control"
+          [value]="fechaSeleccionada"
+          (change)="onFechaChange($event)">
+      </div>
+    </div>
+
+    <!-- Mensaje de error -->
+    <div *ngIf="error" class="alert alert-danger alert-dismissible fade show" role="alert">
+      {{ error }}
+      <button type="button" class="btn-close" (click)="error = null" aria-label="Close"></button>
+    </div>
+
+    <!-- Cargando -->
+    <div *ngIf="cargando" class="text-center">
+      <div class="spinner-border" role="status">
+        <span class="visually-hidden">Cargando...</span>
+      </div>
+    </div>
+
+    <!-- Sin datos -->
+    <div *ngIf="!cargando && timelineData && timelineData.gastos.length === 0" class="alert alert-info">
+      No hay gastos en este período.
+    </div>
+
+    <!-- Datos cargados -->
+    <div *ngIf="!cargando && timelineData && timelineData.gastos.length > 0">
+      <!-- Período y Total -->
+      <div class="mb-4 p-3 bg-light rounded">
+        <div class="row">
+          <div class="col-md-6">
+            <p class="mb-0"><strong>Período:</strong> {{ timelineData.periodo }}</p>
+          </div>
+          <div class="col-md-6 text-end">
+            <p class="mb-0"><strong>Total:</strong> <span class="text-success h5">${{ timelineData.total.toFixed(2) }}</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visualización de barras -->
+      <div class="timeline-bars mb-4">
+        <div class="row">
+          <div *ngFor="let gasto of timelineData.gastos" class="col-12 mb-3">
+            <div class="d-flex align-items-end gap-2">
+              <!-- Barra -->
+              <div class="timeline-bar-container flex-grow-1">
+                <div
+                  class="timeline-bar"
+                  [style.height.px]="obtenerAlturaBarra(gasto.cantidad) === '0' ? 20 : (obtenerAlturaBarra(gasto.cantidad) + 2) | number:'1.0-0'"
+                  [style.background-color]="obtenerColorCategoria(gasto.categoria)"
+                  [title]="gasto.descripcion">
+                </div>
+              </div>
+              <!-- Detalles -->
+              <div class="timeline-details" style="min-width: 200px;">
+                <small class="text-muted d-block">{{ gasto.fecha }}</small>
+                <strong class="d-block">{{ gasto.descripcion }}</strong>
+                <span class="badge" [style.background-color]="obtenerColorCategoria(gasto.categoria)">
+                  {{ obtenerEtiquetaCategoria(gasto.categoria) }}
+                </span>
+                <span class="ms-2 fw-bold">{{ gasto.cantidad | currency }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen por categoría -->
+      <div class="mt-4">
+        <h6 class="mb-3">Resumen por Categoría</h6>
+        <div class="row">
+          <div *ngFor="let gasto of timelineData.gastos | slice:0:4" class="col-md-6 col-lg-3 mb-2">
+            <div class="p-2 rounded" [style.background-color]="obtenerColorCategoria(gasto.categoria) + '20'">
+              <small class="d-block text-muted">{{ obtenerEtiquetaCategoria(gasto.categoria) }}</small>
+              <strong>{{ gasto.cantidad | currency }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

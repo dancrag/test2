@@ -1,10 +1,18 @@
 package com.expensetracker.service;
 
+import com.expensetracker.dto.TimelineGastoDTO;
+import com.expensetracker.dto.TimelinePeriodData;
 import com.expensetracker.entity.Gasto;
 import com.expensetracker.repository.GastoRepository;
 import org.springframework.stereotype.Service;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.temporal.WeekFields;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class GastoService {
@@ -44,6 +52,63 @@ public class GastoService {
             throw new RuntimeException("Gasto no encontrado con id: " + id);
         }
         gastoRepository.deleteById(id);
+    }
+
+    // Timeline methods
+    public TimelinePeriodData obtenerGastosPorDia(LocalDate fecha) {
+        List<Gasto> gastos = gastoRepository.findByFecha(fecha);
+        BigDecimal total = gastos.stream()
+                .map(Gasto::getCantidad)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        List<TimelineGastoDTO> dtos = convertToTimelineDTO(gastos);
+        return new TimelinePeriodData(fecha.toString(), total, dtos);
+    }
+
+    public TimelinePeriodData obtenerGastosPorSemana(LocalDate fecha) {
+        WeekFields weekFields = WeekFields.of(Locale.getDefault());
+        int weekOfYear = fecha.get(weekFields.weekOfYear());
+        int year = fecha.getYear();
+        
+        LocalDate startOfWeek = fecha.with(weekFields.weekOfYear(), weekOfYear)
+                .with(weekFields.dayOfWeek(), 1);
+        LocalDate endOfWeek = startOfWeek.plusDays(6);
+        
+        List<Gasto> gastos = gastoRepository.findByFechaBetween(startOfWeek, endOfWeek);
+        BigDecimal total = gastos.stream()
+                .map(Gasto::getCantidad)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        String periodo = "Semana " + weekOfYear + "/" + year + " (" + startOfWeek + " a " + endOfWeek + ")";
+        List<TimelineGastoDTO> dtos = convertToTimelineDTO(gastos);
+        return new TimelinePeriodData(periodo, total, dtos);
+    }
+
+    public TimelinePeriodData obtenerGastosPorMes(LocalDate fecha) {
+        YearMonth yearMonth = YearMonth.from(fecha);
+        LocalDate startOfMonth = yearMonth.atDay(1);
+        LocalDate endOfMonth = yearMonth.atEndOfMonth();
+        
+        List<Gasto> gastos = gastoRepository.findByFechaBetween(startOfMonth, endOfMonth);
+        BigDecimal total = gastos.stream()
+                .map(Gasto::getCantidad)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        
+        String periodo = yearMonth.toString();
+        List<TimelineGastoDTO> dtos = convertToTimelineDTO(gastos);
+        return new TimelinePeriodData(periodo, total, dtos);
+    }
+
+    private List<TimelineGastoDTO> convertToTimelineDTO(List<Gasto> gastos) {
+        return gastos.stream()
+                .map(g -> new TimelineGastoDTO(
+                        g.getId(),
+                        g.getDescripcion(),
+                        g.getCantidad(),
+                        g.getCategoria().name(),
+                        g.getFecha().toString()
+                ))
+                .collect(Collectors.toList());
     }
 
 }

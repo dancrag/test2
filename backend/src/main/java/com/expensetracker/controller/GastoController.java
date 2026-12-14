@@ -1,10 +1,12 @@
 package com.expensetracker.controller;
 
+import com.expensetracker.dto.TimelinePeriodData;
 import com.expensetracker.entity.Gasto;
 import com.expensetracker.service.GastoService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -65,6 +67,37 @@ public class GastoController {
             return ResponseEntity.noContent().build();
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
+        }
+    }
+
+    // Timeline endpoints
+    @GetMapping("/timeline/dia")
+    public ResponseEntity<TimelinePeriodData> obtenerGastosPorDia(@RequestParam LocalDate fecha) {
+        try {
+            TimelinePeriodData data = gastoService.obtenerGastosPorDia(fecha);
+            return ResponseEntity.ok(data);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/timeline/semana")
+    public ResponseEntity<TimelinePeriodData> obtenerGastosPorSemana(@RequestParam LocalDate fecha) {
+        try {
+            TimelinePeriodData data = gastoService.obtenerGastosPorSemana(fecha);
+            return ResponseEntity.ok(data);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/timeline/mes")
+    public ResponseEntity<TimelinePeriodData> obtenerGastosPorMes(@RequestParam LocalDate fecha) {
+        try {
+            TimelinePeriodData data = gastoService.obtenerGastosPorMes(fecha);
+            return ResponseEntity.ok(data);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
         }
     }
 

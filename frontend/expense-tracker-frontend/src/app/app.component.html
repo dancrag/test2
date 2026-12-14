@@ -4,4 +4,42 @@
   </div>
 </nav>
 
-<app-gasto-lista></app-gasto-lista>
+<div class="container-fluid py-4">
+  <!-- Tabs -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="btn-group" role="group">
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="activeTab === 'gastos'"
+          [class.btn-outline-primary]="activeTab !== 'gastos'"
+          (click)="cambiarTab('gastos')">
+          📋 Mis Gastos
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="activeTab === 'timeline'"
+          [class.btn-outline-primary]="activeTab !== 'timeline'"
+          (click)="cambiarTab('timeline')">
+          📊 Línea de Tiempo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Gastos -->
+  <div *ngIf="activeTab === 'gastos'">
+    <app-gasto-lista></app-gasto-lista>
+  </div>
+
+  <!-- Tab: Timeline -->
+  <div *ngIf="activeTab === 'timeline'">
+    <div class="row">
+      <div class="col-12 mb-4">
+        <app-gasto-timeline #timelineComponent></app-gasto-timeline>
+      </div>
+    </div>
+  </div>
+</div>
