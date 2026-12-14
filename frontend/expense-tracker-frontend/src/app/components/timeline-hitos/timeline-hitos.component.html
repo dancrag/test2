@@ -1,0 +1,61 @@
+<div class="timeline-container">
+  <div class="timeline-wrapper">
+    <svg #svgCanvas class="timeline-svg" viewBox="0 0 1000 150" preserveAspectRatio="xMidYMid meet">
+      <!-- Línea base -->
+      <line x1="50" y1="75" x2="950" y2="75" stroke="#ddd" stroke-width="3" />
+      
+      <!-- Hitos (puntos) -->
+      <g>
+        <circle
+          *ngFor="let hito of hitos"
+          [attr.cx]="50 + (hito.x / 100) * 900"
+          [attr.cy]="75"
+          [attr.r]="hito.size / 2"
+          [attr.fill]="hito.color"
+          [attr.class.selected]="hitoSeleccionado?.id === hito.id"
+          class="timeline-hito"
+          (mouseenter)="mostrarTooltip(hito, $event)"
+          (mouseleave)="ocultarTooltip()"
+          (click)="seleccionarHito(hito)"
+          [style.cursor]="'pointer'"
+        />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Tooltip flotante -->
+  <div *ngIf="tooltipHito" class="timeline-tooltip" [style.left.px]="tooltipX" [style.top.px]="tooltipY">
+    <div class="tooltip-content">
+      <div class="tooltip-header" [style.background-color]="tooltipHito.color">
+        <strong>{{ tooltipHito.descripcion }}</strong>
+      </div>
+      <div class="tooltip-body">
+        <p class="mb-1"><small class="text-muted">{{ tooltipHito.fecha }}</small></p>
+        <p class="mb-1">
+          <span class="badge" [style.background-color]="tooltipHito.color">
+            {{ obtenerEtiquetaCategoria(tooltipHito.categoria) }}
+          </span>
+        </p>
+        <p class="mb-0"><strong class="text-success">${{ tooltipHito.cantidad.toFixed(2) }}</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detalles del hito seleccionado -->
+  <div *ngIf="hitoSeleccionado" class="timeline-detail mt-4 p-3 bg-light rounded border-start border-4" [style.border-color]="hitoSeleccionado.color">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h6 class="mb-2">{{ hitoSeleccionado.descripcion }}</h6>
+        <p class="mb-1"><small class="text-muted">📅 {{ hitoSeleccionado.fecha }}</small></p>
+        <p class="mb-0">
+          <span class="badge" [style.background-color]="hitoSeleccionado.color" class="text-white">
+            {{ obtenerEtiquetaCategoria(hitoSeleccionado.categoria) }}
+          </span>
+        </p>
+      </div>
+      <div class="text-end">
+        <p class="mb-0"><strong class="text-success" style="font-size: 1.3rem;">{{ hitoSeleccionado.cantidad | currency }}</strong></p>
+      </div>
+    </div>
+  </div>
+</div>

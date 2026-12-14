@@ -2,6 +2,7 @@ package com.expensetracker.service;
 
 import com.expensetracker.dto.TimelineGastoDTO;
 import com.expensetracker.dto.TimelinePeriodData;
+import com.expensetracker.dto.TimelineRangoData;
 import com.expensetracker.entity.Gasto;
 import com.expensetracker.repository.GastoRepository;
 import org.springframework.stereotype.Service;
@@ -109,6 +110,53 @@ public class GastoService {
                         g.getFecha().toString()
                 ))
                 .collect(Collectors.toList());
+    }
+
+    // Timeline Rango
+    public TimelineRangoData obtenerGastosPorRango(LocalDate fechaInicio, LocalDate fechaFin) {
+        if (fechaInicio.isAfter(fechaFin)) {
+            LocalDate temp = fechaInicio;
+            fechaInicio = fechaFin;
+            fechaFin = temp;
+        }
+
+        List<Gasto> gastos = gastoRepository.findByFechaBetweenOrderByFechaAsc(fechaInicio, fechaFin);
+        
+        if (gastos.isEmpty()) {
+            List<TimelineGastoDTO> dtos = convertToTimelineDTO(gastos);
+            return new TimelineRangoData(
+                    fechaInicio, fechaFin, 0,
+                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                    BigDecimal.ZERO, dtos
+            );
+        }
+
+        BigDecimal total = gastos.stream()
+                .map(Gasto::getCantidad)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal montoMaximo = gastos.stream()
+                .map(Gasto::getCantidad)
+                .max(BigDecimal::compareTo)
+                .orElse(BigDecimal.ZERO);
+
+        BigDecimal montoMinimo = gastos.stream()
+                .map(Gasto::getCantidad)
+                .min(BigDecimal::compareTo)
+                .orElse(BigDecimal.ZERO);
+
+        BigDecimal montoPromedio = total.divide(
+                new BigDecimal(gastos.size()),
+                2,
+                java.math.RoundingMode.HALF_UP
+        );
+
+        List<TimelineGastoDTO> dtos = convertToTimelineDTO(gastos);
+        return new TimelineRangoData(
+                fechaInicio, fechaFin, gastos.size(),
+                total, montoMaximo, montoMinimo,
+                montoPromedio, dtos
+        );
     }
 
 }

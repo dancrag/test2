@@ -17,6 +17,17 @@ export interface TimelinePeriodData {
   gastos: TimelineGastoDTO[];
 }
 
+export interface TimelineRangoData {
+  fechaInicio: string;
+  fechaFin: string;
+  cantidadGastos: number;
+  total: number;
+  montoMaximo: number;
+  montoMinimo: number;
+  montoPromedio: number;
+  gastos: TimelineGastoDTO[];
+}
+
 export interface TimelineChartData {
   labels: string[];
   datasets: {
@@ -170,6 +181,12 @@ export class GastoTimelineService {
 
   obtenerColorCategoria(categoria: string): string {
     return this.categoryColors[categoria] || '#999999';
+  }
+
+  obtenerGastosPorRango(fechaInicio: Date, fechaFin: Date): Observable<TimelineRangoData> {
+    const dateStrInicio = this.formatDate(fechaInicio);
+    const dateStrFin = this.formatDate(fechaFin);
+    return this.http.get<TimelineRangoData>(`http://localhost:8080/api/gastos/timeline/rango?fechaInicio=${dateStrInicio}&fechaFin=${dateStrFin}`);
   }
 
   private formatDate(date: Date): string {

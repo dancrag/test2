@@ -1,0 +1,94 @@
+.timeline-container {
+  width: 100%;
+  position: relative;
+}
+
+.timeline-wrapper {
+  width: 100%;
+  background: white;
+  border-radius: 8px;
+  padding: 30px 10px;
+  border: 1px solid #e0e0e0;
+}
+
+.timeline-svg {
+  width: 100%;
+  height: auto;
+  min-height: 200px;
+}
+
+.timeline-hito {
+  transition: all 0.3s ease;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.timeline-hito:hover {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+  transform: scale(1.3);
+}
+
+.timeline-hito.selected {
+  filter: drop-shadow(0 0 12px rgba(0, 0, 0, 0.3));
+  stroke: white;
+  stroke-width: 3;
+}
+
+.timeline-tooltip {
+  position: fixed;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  pointer-events: none;
+  animation: slideIn 0.2s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tooltip-content {
+  min-width: 220px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.tooltip-header {
+  padding: 10px;
+  color: white;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.tooltip-body {
+  padding: 10px;
+  background: #f9f9f9;
+}
+
+.tooltip-body p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.timeline-detail {
+  animation: fadeIn 0.3s ease;
+  border-left-width: 4px !important;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,6 +1,7 @@
 package com.expensetracker.controller;
 
 import com.expensetracker.dto.TimelinePeriodData;
+import com.expensetracker.dto.TimelineRangoData;
 import com.expensetracker.entity.Gasto;
 import com.expensetracker.service.GastoService;
 import org.springframework.http.HttpStatus;
@@ -95,6 +96,18 @@ public class GastoController {
     public ResponseEntity<TimelinePeriodData> obtenerGastosPorMes(@RequestParam LocalDate fecha) {
         try {
             TimelinePeriodData data = gastoService.obtenerGastosPorMes(fecha);
+            return ResponseEntity.ok(data);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
+    @GetMapping("/timeline/rango")
+    public ResponseEntity<TimelineRangoData> obtenerGastosPorRango(
+            @RequestParam LocalDate fechaInicio,
+            @RequestParam LocalDate fechaFin) {
+        try {
+            TimelineRangoData data = gastoService.obtenerGastosPorRango(fechaInicio, fechaFin);
             return ResponseEntity.ok(data);
         } catch (Exception e) {
             return ResponseEntity.badRequest().build();

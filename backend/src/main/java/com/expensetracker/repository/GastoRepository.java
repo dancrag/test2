@@ -10,4 +10,5 @@ import java.util.List;
 public interface GastoRepository extends JpaRepository<Gasto, Long> {
     List<Gasto> findByFecha(LocalDate fecha);
     List<Gasto> findByFechaBetween(LocalDate startDate, LocalDate endDate);
+    List<Gasto> findByFechaBetweenOrderByFechaAsc(LocalDate startDate, LocalDate endDate);
 }
