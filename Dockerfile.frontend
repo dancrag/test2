@@ -21,6 +21,9 @@ FROM nginx:alpine
 # Instalar netcat para health checks
 RUN apk add --no-cache netcat-openbsd
 
+# Limpiar archivos default de Nginx
+RUN rm -rf /usr/share/nginx/html/*
+
 # Copiar la aplicación compilada al directorio de Nginx
 # Angular 18 compila en dist/<project>/browser/
 COPY --from=builder /app/frontend/dist/expense-tracker-frontend/browser /usr/share/nginx/html
